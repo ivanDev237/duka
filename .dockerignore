@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+mcp/node_modules
+mcp/dist
+test-results
+playwright-report
+coverage
+docker-compose.yml

@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  CASHIER
+}
+
+enum PaymentMethod {
+  CASH
+  MOBILE_MONEY
+}
+
+enum MovementReason {
+  SALE
+  RESTOCK
+  ADJUSTMENT
+}
+
+model Tenant {
+  id        String   @id @default(cuid())
+  name      String
+  currency  String   @default("KMF")
+  createdAt DateTime @default(now())
+
+  users      User[]
+  products   Product[]
+  sales      Sale[]
+  movements  StockMovement[]
+
+  @@map("tenants")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  tenantId     String
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(CASHIER)
+  createdAt    DateTime @default(now())
+
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  sessions  Session[]
+  sales     Sale[]
+  movements StockMovement[]
+
+  @@index([tenantId])
+  @@map("users")
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Product {
+  id                String   @id @default(cuid())
+  tenantId          String
+  name              String
+  sku               String
+  priceMinor        Int
+  stockQty          Int      @default(0)
+  lowStockThreshold Int      @default(5)
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  saleItems SaleItem[]
+  movements StockMovement[]
+
+  @@unique([tenantId, sku])
+  @@index([tenantId])
+  @@map("products")
+}
+
+model Sale {
+  id            String        @id @default(cuid())
+  tenantId      String
+  userId        String
+  clientId      String
+  paymentMethod PaymentMethod
+  currency      String
+  totalMinor    Int
+  occurredAt    DateTime
+  receivedAt    DateTime      @default(now())
+
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items     SaleItem[]
+  movements StockMovement[]
+
+  @@unique([tenantId, clientId])
+  @@index([tenantId, occurredAt])
+  @@map("sales")
+}
+
+model SaleItem {
+  id             String @id @default(cuid())
+  saleId         String
+  productId      String
+  nameSnapshot   String
+  skuSnapshot    String
+  unitPriceMinor Int
+  quantity       Int
+  lineTotalMinor Int
+  position       Int    @default(0)
+
+  sale    Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([saleId])
+  @@index([productId])
+  @@map("sale_items")
+}
+
+model StockMovement {
+  id        String         @id @default(cuid())
+  tenantId  String
+  productId String
+  userId    String
+  saleId    String?
+  delta     Int
+  reason    MovementReason
+  createdAt DateTime       @default(now())
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  sale    Sale?   @relation(fields: [saleId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, productId])
+  @@index([saleId])
+  @@map("stock_movements")
+}
