@@ -14,6 +14,9 @@ const CURRENCY_EXPONENTS: Record<string, number> = {
 
 export const DEFAULT_CURRENCY = "KMF";
 
+/** Les montants sont stockés dans une colonne INT MariaDB (entier signé 32 bits). */
+export const MAX_INT32 = 2_147_483_647;
+
 export function currencyExponent(currency: string): number {
   const exponent = CURRENCY_EXPONENTS[currency.toUpperCase()];
   if (exponent === undefined) {
@@ -47,7 +50,7 @@ export function toMinor(amountMajor: number, currency: string): number {
   const exponent = currencyExponent(currency);
   const scaled = amountMajor * 10 ** exponent;
   const rounded = Math.round(scaled);
-  if (!Number.isSafeInteger(rounded)) {
+  if (!Number.isSafeInteger(rounded) || Math.abs(rounded) > MAX_INT32) {
     throw new Error(`Montant hors limites : ${amountMajor} ${currency}`);
   }
   return rounded;

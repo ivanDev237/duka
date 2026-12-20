@@ -32,6 +32,7 @@ import {
   getCachedProducts,
   type LocalProduct,
 } from "@/lib/offline/db";
+import { newClientId } from "@/lib/offline/client-id";
 import { useOnlineStatus, usePendingSales } from "@/lib/offline/hooks";
 import {
   discardPendingSale,
@@ -177,7 +178,7 @@ export default function PosPage() {
     setSubmitting(true);
     setNotice(null);
     try {
-      const clientId = crypto.randomUUID();
+      const clientId = newClientId();
       const now = new Date().toISOString();
       const totalMinor = cartTotalMinor(items);
 
@@ -198,40 +199,53 @@ export default function PosPage() {
         status: "pending",
       });
 
-      await decrementCachedStock(
-        items.map((item) => ({
-          productId: item.productId,
-          quantity: item.quantity,
-        })),
-      );
-      setCachedProducts((current) =>
-        current.map((product) => {
-          const line = items.find((item) => item.productId === product.id);
-          return line
-            ? { ...product, stockQty: product.stockQty - line.quantity }
-            : product;
-        }),
-      );
-      queryClient.setQueryData<{ products: Product[]; currency: string }>(
-        ["products", "pos"],
-        (current) =>
-          current
-            ? {
-                ...current,
-                products: current.products.map((product) => {
-                  const line = items.find(
-                    (item) => item.productId === product.id,
-                  );
-                  return line
-                    ? { ...product, stockQty: product.stockQty - line.quantity }
-                    : product;
-                }),
-              }
-            : current,
-      );
-
+      // La vente est persistée localement : on vide le panier tout de suite
+      // pour rendre un double clic impossible, même si la suite échoue.
+      const soldItems = items;
       clearCart();
       setPaymentMethod("CASH");
+
+      try {
+        await decrementCachedStock(
+          soldItems.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+          })),
+        );
+        setCachedProducts((current) =>
+          current.map((product) => {
+            const line = soldItems.find(
+              (item) => item.productId === product.id,
+            );
+            return line
+              ? { ...product, stockQty: product.stockQty - line.quantity }
+              : product;
+          }),
+        );
+        queryClient.setQueryData<{ products: Product[]; currency: string }>(
+          ["products", "pos"],
+          (current) =>
+            current
+              ? {
+                  ...current,
+                  products: current.products.map((product) => {
+                    const line = soldItems.find(
+                      (item) => item.productId === product.id,
+                    );
+                    return line
+                      ? {
+                          ...product,
+                          stockQty: product.stockQty - line.quantity,
+                        }
+                      : product;
+                  }),
+                }
+              : current,
+        );
+      } catch {
+        // Le cache local n'a pas pu être mis à jour ; le serveur fera foi à
+        // la prochaine synchronisation.
+      }
 
       if (online) {
         const result = await syncPendingSales();

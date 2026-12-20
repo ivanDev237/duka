@@ -1,4 +1,5 @@
 import { ValidationError } from "../errors";
+import { MAX_INT32 } from "./money";
 
 export type SaleLineRequest = {
   productId: string;
@@ -58,17 +59,25 @@ export function priceSaleLines(
       throw new ValidationError("Prix produit invalide.", { productId });
     }
 
+    const lineTotalMinor = product.priceMinor * quantity;
+    if (!Number.isSafeInteger(lineTotalMinor) || lineTotalMinor > MAX_INT32) {
+      throw new ValidationError("Montant de ligne hors limites.", { productId });
+    }
+
     lines.push({
       productId,
       nameSnapshot: product.name,
       skuSnapshot: product.sku,
       unitPriceMinor: product.priceMinor,
       quantity,
-      lineTotalMinor: product.priceMinor * quantity,
+      lineTotalMinor,
     });
   }
 
   const totalMinor = lines.reduce((total, line) => total + line.lineTotalMinor, 0);
+  if (!Number.isSafeInteger(totalMinor) || totalMinor > MAX_INT32) {
+    throw new ValidationError("Total de vente hors limites.");
+  }
 
   return { lines, totalMinor };
 }

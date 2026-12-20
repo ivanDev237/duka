@@ -10,6 +10,14 @@ import type {
 } from "../validation";
 import { prisma } from "../prisma";
 
+function priceToMinor(price: number, currency: string): number {
+  try {
+    return toMinor(price, currency);
+  } catch {
+    throw new ValidationError("Prix hors limites pour cette devise.", { price });
+  }
+}
+
 function isUniqueSkuError(error: unknown): boolean {
   return (
     error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -67,7 +75,7 @@ export async function createProduct(
           tenantId,
           name: input.name,
           sku: input.sku.toUpperCase(),
-          priceMinor: toMinor(input.price, tenant.currency),
+          priceMinor: priceToMinor(input.price, tenant.currency),
           stockQty: input.stockQty,
           lowStockThreshold: input.lowStockThreshold,
         },
@@ -118,7 +126,7 @@ export async function updateProduct(
         ...(input.name !== undefined ? { name: input.name } : {}),
         ...(input.sku !== undefined ? { sku: input.sku.toUpperCase() } : {}),
         ...(input.price !== undefined
-          ? { priceMinor: toMinor(input.price, tenant.currency) }
+          ? { priceMinor: priceToMinor(input.price, tenant.currency) }
           : {}),
         ...(input.lowStockThreshold !== undefined
           ? { lowStockThreshold: input.lowStockThreshold }

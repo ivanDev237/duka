@@ -246,7 +246,7 @@ curl -b cookies.txt -H 'Content-Type: application/json' \
 
 ```bash
 npm run test:db:setup   # base duka_test (MariaDB de docker compose)
-npm test                # 22 tests unitaires + 29 tests d'intégration
+npm test                # 27 tests unitaires + 30 tests d'intégration
 npm run build
 npx playwright install chromium   # une seule fois
 npm run test:e2e        # 5 scénarios navigateur

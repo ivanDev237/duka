@@ -23,7 +23,7 @@
     "mcp:install": "npm --prefix mcp install",
     "mcp:build": "npm --prefix mcp run build",
     "mcp:start": "npm --prefix mcp run start",
-    "e2e:server": "npm run db:seed && next start -p 3100"
+    "e2e:server": "npx prisma migrate deploy && npm run db:seed && next start -p 3100"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

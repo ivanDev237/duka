@@ -15,8 +15,11 @@ export async function POST(request: Request) {
       request.headers.get("x-real-ip") ||
       "local";
 
-    const rate = await checkRateLimit(`login:${ip}`, 10, 60);
-    if (!rate.allowed) {
+    const [rate, accountRate] = await Promise.all([
+      checkRateLimit(`login:${ip}`, 10, 60),
+      checkRateLimit(`login:email:${body.email}`, 10, 60),
+    ]);
+    if (!rate.allowed || !accountRate.allowed) {
       return NextResponse.json(
         {
           error: {
@@ -26,7 +29,11 @@ export async function POST(request: Request) {
         },
         {
           status: 429,
-          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+          headers: {
+            "Retry-After": String(
+              Math.max(rate.retryAfterSeconds, accountRate.retryAfterSeconds),
+            ),
+          },
         },
       );
     }

@@ -43,7 +43,10 @@ export async function setSessionCookieAsync(
   store.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.SESSION_COOKIE_SECURE === "true",
+    secure:
+      process.env.SESSION_COOKIE_SECURE === "true" ||
+      (process.env.NODE_ENV === "production" &&
+        process.env.SESSION_COOKIE_SECURE !== "false"),
     path: "/",
     expires: expiresAt,
   });

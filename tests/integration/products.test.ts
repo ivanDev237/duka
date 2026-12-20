@@ -62,6 +62,22 @@ describe("catalogue et stock", () => {
     expect(await prisma.stockMovement.count()).toBe(0);
   });
 
+  it("refuse un prix qui dépasse la capacité de la colonne monétaire", async () => {
+    const tenant = await createTenant("Boutique EUR", "EUR");
+    const owner = await createUser(tenant.id, "OWNER");
+
+    await expect(
+      createProduct(tenant.id, owner.id, {
+        name: "Produit trop cher",
+        sku: "TROP-CHER",
+        price: 30_000_000,
+        stockQty: 0,
+        lowStockThreshold: 1,
+      }),
+    ).rejects.toMatchObject({ code: "VALIDATION_ERROR", status: 400 });
+    expect(await prisma.product.count()).toBe(0);
+  });
+
   it("refuse un SKU déjà utilisé dans la boutique", async () => {
     const tenant = await createTenant();
     const owner = await createUser(tenant.id, "OWNER");

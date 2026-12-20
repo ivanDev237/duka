@@ -28,6 +28,11 @@ describe("montants en unités mineures", () => {
     expect(toMinor(19.999, "EUR")).toBe(2000);
   });
 
+  it("refuse un montant qui dépasse la capacité d'un entier 32 bits", () => {
+    expect(() => toMinor(21_474_836.48, "EUR")).toThrow("Montant hors limites");
+    expect(() => toMinor(3_000_000_000, "KMF")).toThrow("Montant hors limites");
+  });
+
   it("reconvertit en unité majeure", () => {
     expect(toMajor(1250, "EUR")).toBe(12.5);
     expect(toMajor(7500, "KMF")).toBe(7500);

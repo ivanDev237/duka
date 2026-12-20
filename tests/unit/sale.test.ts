@@ -57,6 +57,31 @@ describe("valorisation d'un panier", () => {
     ).toThrow("Produit inconnu pour cette boutique.");
   });
 
+  it("refuse une ligne dont le total dépasse un entier 32 bits", () => {
+    const cher: ProductSnapshot[] = [
+      { id: "p-cher", name: "Produit cher", sku: "CHER", priceMinor: 2_000_000_000 },
+    ];
+    expect(() =>
+      priceSaleLines([{ productId: "p-cher", quantity: 2 }], cher),
+    ).toThrow("Montant de ligne hors limites.");
+  });
+
+  it("refuse un total de panier qui dépasse un entier 32 bits", () => {
+    const produits: ProductSnapshot[] = [
+      { id: "p-a", name: "A", sku: "A", priceMinor: 1_500_000_000 },
+      { id: "p-b", name: "B", sku: "B", priceMinor: 1_500_000_000 },
+    ];
+    expect(() =>
+      priceSaleLines(
+        [
+          { productId: "p-a", quantity: 1 },
+          { productId: "p-b", quantity: 1 },
+        ],
+        produits,
+      ),
+    ).toThrow("Total de vente hors limites.");
+  });
+
   it("refuse un panier vide", () => {
     expect(() => priceSaleLines([], products)).toThrow("Le panier est vide.");
   });
