@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import {
   currencyExponent,
   formatMoney,
@@ -9,48 +10,51 @@ import {
 
 describe("montants en unités mineures", () => {
   it("connaît l'exposant des devises supportées", () => {
-    expect(currencyExponent("KMF")).toBe(0);
-    expect(currencyExponent("EUR")).toBe(2);
-    expect(currencyExponent("usd")).toBe(2);
+    assert.equal(currencyExponent("KMF"), 0);
+    assert.equal(currencyExponent("EUR"), 2);
+    assert.equal(currencyExponent("usd"), 2);
   });
 
   it("refuse une devise inconnue", () => {
-    expect(() => currencyExponent("XYZ")).toThrow("Devise non supportée");
+    assert.throws(() => currencyExponent("XYZ"), /Devise non supportée/);
   });
 
   it("convertit une saisie majeure en unités mineures", () => {
-    expect(toMinor(12.5, "EUR")).toBe(1250);
-    expect(toMinor(7500, "KMF")).toBe(7500);
-    expect(toMinor(0.01, "EUR")).toBe(1);
+    assert.equal(toMinor(12.5, "EUR"), 1250);
+    assert.equal(toMinor(7500, "KMF"), 7500);
+    assert.equal(toMinor(0.01, "EUR"), 1);
   });
 
   it("arrondit au centime le plus proche", () => {
-    expect(toMinor(19.999, "EUR")).toBe(2000);
+    assert.equal(toMinor(19.999, "EUR"), 2000);
   });
 
   it("refuse un montant qui dépasse la capacité d'un entier 32 bits", () => {
-    expect(() => toMinor(21_474_836.48, "EUR")).toThrow("Montant hors limites");
-    expect(() => toMinor(3_000_000_000, "KMF")).toThrow("Montant hors limites");
+    assert.throws(
+      () => toMinor(21_474_836.48, "EUR"),
+      /Montant hors limites/,
+    );
+    assert.throws(() => toMinor(3_000_000_000, "KMF"), /Montant hors limites/);
   });
 
   it("reconvertit en unité majeure", () => {
-    expect(toMajor(1250, "EUR")).toBe(12.5);
-    expect(toMajor(7500, "KMF")).toBe(7500);
+    assert.equal(toMajor(1250, "EUR"), 12.5);
+    assert.equal(toMajor(7500, "KMF"), 7500);
   });
 
   it("additionne sans erreur d'arrondi flottant", () => {
-    expect(sumMinor([100, 200, 300])).toBe(600);
+    assert.equal(sumMinor([100, 200, 300]), 600);
     // 0.1 + 0.2 en flottant ne vaut pas exactement 0.3 ; en entiers, si.
-    expect(sumMinor([10, 20])).toBe(30);
+    assert.equal(sumMinor([10, 20]), 30);
   });
 
   it("formate le KMF sans décimales", () => {
     const formatted = formatMoney(7500, "KMF").replace(/\s/g, " ");
-    expect(formatted).toBe("7 500 KMF");
+    assert.equal(formatted, "7 500 KMF");
   });
 
   it("formate l'euro avec deux décimales", () => {
     const formatted = formatMoney(1250, "EUR").replace(/\s/g, " ");
-    expect(formatted).toBe("12,50 €");
+    assert.equal(formatted, "12,50 €");
   });
 });

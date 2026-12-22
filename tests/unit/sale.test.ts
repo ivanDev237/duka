@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import { priceSaleLines, type ProductSnapshot } from "@/lib/domain/sale";
 
 const products: ProductSnapshot[] = [
@@ -16,7 +17,7 @@ describe("valorisation d'un panier", () => {
       products,
     );
 
-    expect(result.lines).toEqual([
+    assert.deepEqual(result.lines, [
       {
         productId: "p-riz",
         nameSnapshot: "Riz 5 kg",
@@ -34,7 +35,7 @@ describe("valorisation d'un panier", () => {
         lineTotalMinor: 5400,
       },
     ]);
-    expect(result.totalMinor).toBe(20400);
+    assert.equal(result.totalMinor, 20400);
   });
 
   it("fusionne les lignes qui portent sur le même produit", () => {
@@ -46,24 +47,31 @@ describe("valorisation d'un panier", () => {
       products,
     );
 
-    expect(result.lines).toHaveLength(1);
-    expect(result.lines[0].quantity).toBe(3);
-    expect(result.totalMinor).toBe(22500);
+    assert.equal(result.lines.length, 1);
+    assert.equal(result.lines[0].quantity, 3);
+    assert.equal(result.totalMinor, 22500);
   });
 
   it("refuse un produit inconnu", () => {
-    expect(() =>
-      priceSaleLines([{ productId: "inconnu", quantity: 1 }], products),
-    ).toThrow("Produit inconnu pour cette boutique.");
+    assert.throws(
+      () => priceSaleLines([{ productId: "inconnu", quantity: 1 }], products),
+      /Produit inconnu pour cette boutique\./,
+    );
   });
 
   it("refuse une ligne dont le total dépasse un entier 32 bits", () => {
     const cher: ProductSnapshot[] = [
-      { id: "p-cher", name: "Produit cher", sku: "CHER", priceMinor: 2_000_000_000 },
+      {
+        id: "p-cher",
+        name: "Produit cher",
+        sku: "CHER",
+        priceMinor: 2_000_000_000,
+      },
     ];
-    expect(() =>
-      priceSaleLines([{ productId: "p-cher", quantity: 2 }], cher),
-    ).toThrow("Montant de ligne hors limites.");
+    assert.throws(
+      () => priceSaleLines([{ productId: "p-cher", quantity: 2 }], cher),
+      /Montant de ligne hors limites\./,
+    );
   });
 
   it("refuse un total de panier qui dépasse un entier 32 bits", () => {
@@ -71,30 +79,35 @@ describe("valorisation d'un panier", () => {
       { id: "p-a", name: "A", sku: "A", priceMinor: 1_500_000_000 },
       { id: "p-b", name: "B", sku: "B", priceMinor: 1_500_000_000 },
     ];
-    expect(() =>
-      priceSaleLines(
-        [
-          { productId: "p-a", quantity: 1 },
-          { productId: "p-b", quantity: 1 },
-        ],
-        produits,
-      ),
-    ).toThrow("Total de vente hors limites.");
+    assert.throws(
+      () =>
+        priceSaleLines(
+          [
+            { productId: "p-a", quantity: 1 },
+            { productId: "p-b", quantity: 1 },
+          ],
+          produits,
+        ),
+      /Total de vente hors limites\./,
+    );
   });
 
   it("refuse un panier vide", () => {
-    expect(() => priceSaleLines([], products)).toThrow("Le panier est vide.");
+    assert.throws(() => priceSaleLines([], products), /Le panier est vide\./);
   });
 
   it("refuse une quantité nulle ou négative", () => {
-    expect(() =>
-      priceSaleLines([{ productId: "p-riz", quantity: 0 }], products),
-    ).toThrow("Quantité invalide.");
-    expect(() =>
-      priceSaleLines([{ productId: "p-riz", quantity: -2 }], products),
-    ).toThrow("Quantité invalide.");
-    expect(() =>
-      priceSaleLines([{ productId: "p-riz", quantity: 1.5 }], products),
-    ).toThrow("Quantité invalide.");
+    assert.throws(
+      () => priceSaleLines([{ productId: "p-riz", quantity: 0 }], products),
+      /Quantité invalide\./,
+    );
+    assert.throws(
+      () => priceSaleLines([{ productId: "p-riz", quantity: -2 }], products),
+      /Quantité invalide\./,
+    );
+    assert.throws(
+      () => priceSaleLines([{ productId: "p-riz", quantity: 1.5 }], products),
+      /Quantité invalide\./,
+    );
   });
 });

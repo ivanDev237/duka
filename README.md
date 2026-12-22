@@ -48,13 +48,13 @@ fois.
 | Backend | Route Handlers Next.js (BFF), Prisma, MariaDB, Redis (cache + limitation de débit) |
 | Sécurité | bcrypt, sessions opaques en base, cookie `HttpOnly`, RBAC |
 | Offline | Service worker, manifest PWA, file d'attente IndexedDB |
-| Tests | Vitest (unitaire + intégration), Playwright (E2E) |
+| Tests | Node.js test runner (`node:test` + tsx) pour l'unitaire et l'intégration, Playwright (E2E) |
 | Outillage | ESLint, Docker, Docker Compose, GitHub Actions |
 | MCP | `@modelcontextprotocol/sdk` (transport stdio) |
 
 ## Démarrage rapide
 
-Prérequis : Node.js 20.9+ (testé avec Node 24), npm, Docker (pour MariaDB et
+Prérequis : Node.js 20.19+ (testé avec Node 24), npm, Docker (pour MariaDB et
 Redis).
 
 ```bash
@@ -100,7 +100,7 @@ vérifier l'isolation des données.
 | `npm run build` / `npm run start` | Build et démarrage en production |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript sans émission |
-| `npm test` | Tous les tests Vitest (unitaires + intégration) |
+| `npm test` | Tous les tests unitaires et d'intégration (`node:test`) |
 | `npm run test:unit` | Tests unitaires uniquement |
 | `npm run test:integration` | Tests d'intégration (MariaDB requise) |
 | `npm run test:db:setup` | Crée/actualise la base de test (`duka_test`) |
@@ -252,6 +252,11 @@ npx playwright install chromium   # une seule fois
 npm run test:e2e        # 5 scénarios navigateur
 ```
 
+Les tests unitaires et d'intégration utilisent le test runner natif de Node
+(`node:test` + `tsx`, sans framework de test supplémentaire). Ils lisent
+`.env.test` (base `duka_test`, Redis désactivé), les variables déjà définies
+dans l'environnement ayant la priorité.
+
 Ce qui est couvert :
 
 - **Unitaires** : conversion et formatage des montants (KMF sans décimale,
@@ -268,7 +273,7 @@ Ce qui est couvert :
   seule, isolation entre deux boutiques, erreur d'identifiants.
 
 La CI (`.github/workflows/ci.yml`) exécute lint, types, tests, build et E2E sur
-MariaDB et Redis.
+MariaDB et Redis, ainsi qu'une compilation du serveur MCP.
 
 ## Serveur MCP
 

@@ -1,5 +1,6 @@
+import assert from "node:assert/strict";
+import { beforeEach, describe, it } from "node:test";
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, expect, it } from "vitest";
 import { getDashboard } from "@/lib/services/reporting-service";
 import { createSale } from "@/lib/services/sale-service";
 import {
@@ -56,20 +57,26 @@ describe("tableau de bord", () => {
 
     const dashboard = await getDashboard(tenant.id, now);
 
-    expect(dashboard.shop).toEqual({ name: "Boutique Mlimani", currency: "KMF" });
-    expect(dashboard.salesToday.count).toBe(2);
-    expect(dashboard.salesToday.totalMinor).toBe(7500 * 2 + 1800);
+    assert.deepEqual(dashboard.shop, {
+      name: "Boutique Mlimani",
+      currency: "KMF",
+    });
+    assert.equal(dashboard.salesToday.count, 2);
+    assert.equal(dashboard.salesToday.totalMinor, 7500 * 2 + 1800);
 
-    // Stock après ventes : riz 8-1(hier)... soit 7 ; sucre 4.
-    expect(dashboard.productCount).toBe(2);
-    expect(dashboard.lowStock.map((product) => product.sku)).toEqual(["SUC"]);
-    expect(dashboard.lowStockCount).toBe(1);
+    // Stock après ventes : riz 10 - 2 - 1 = 7 ; sucre 5 - 1 = 4.
+    assert.equal(dashboard.productCount, 2);
+    assert.deepEqual(
+      dashboard.lowStock.map((product) => product.sku),
+      ["SUC"],
+    );
+    assert.equal(dashboard.lowStockCount, 1);
     // Valeur du stock au prix de vente : 7 * 7500 + 4 * 1800.
-    expect(dashboard.stockValueMinor).toBe(7 * 7500 + 4 * 1800);
+    assert.equal(dashboard.stockValueMinor, 7 * 7500 + 4 * 1800);
 
-    expect(dashboard.recentSales).toHaveLength(3);
-    expect(dashboard.recentSales[0].items).toHaveLength(1);
-    expect(dashboard.recentSales[0].user.name).toBe("Utilisateur CASHIER");
+    assert.equal(dashboard.recentSales.length, 3);
+    assert.equal(dashboard.recentSales[0].items.length, 1);
+    assert.equal(dashboard.recentSales[0].user.name, "Utilisateur CASHIER");
   });
 
   it("retourne des compteurs à zéro pour une boutique sans activité", async () => {
@@ -77,10 +84,10 @@ describe("tableau de bord", () => {
 
     const dashboard = await getDashboard(tenant.id);
 
-    expect(dashboard.salesToday).toEqual({ count: 0, totalMinor: 0 });
-    expect(dashboard.lowStockCount).toBe(0);
-    expect(dashboard.stockValueMinor).toBe(0);
-    expect(dashboard.recentSales).toEqual([]);
+    assert.deepEqual(dashboard.salesToday, { count: 0, totalMinor: 0 });
+    assert.equal(dashboard.lowStockCount, 0);
+    assert.equal(dashboard.stockValueMinor, 0);
+    assert.deepEqual(dashboard.recentSales, []);
   });
 
   it("exclut les produits désactivés du stock et des alertes", async () => {
@@ -101,8 +108,8 @@ describe("tableau de bord", () => {
 
     const dashboard = await getDashboard(tenant.id);
 
-    expect(dashboard.productCount).toBe(1);
-    expect(dashboard.lowStockCount).toBe(0);
-    expect(dashboard.stockValueMinor).toBe(3000);
+    assert.equal(dashboard.productCount, 1);
+    assert.equal(dashboard.lowStockCount, 0);
+    assert.equal(dashboard.stockValueMinor, 3000);
   });
 });

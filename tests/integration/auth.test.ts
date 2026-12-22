@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import assert from "node:assert/strict";
+import { beforeEach, describe, it } from "node:test";
 import { prisma } from "@/lib/prisma";
 import {
   getUserBySessionToken,
@@ -12,6 +13,7 @@ import {
   createUser,
   resetDatabase,
 } from "../helpers/db";
+import { assertPartialObject } from "../helpers/assertions";
 
 describe("authentification et sessions", () => {
   beforeEach(async () => {
@@ -32,69 +34,75 @@ describe("authentification et sessions", () => {
 
     const session = await login("GERANT@test.local", TEST_PASSWORD);
 
-    expect(session).not.toBeNull();
-    expect(session?.user).toMatchObject({
+    assert.ok(session);
+    assertPartialObject(session.user, {
       id: user.id,
       email: "gerant@test.local",
       role: "MANAGER",
     });
-    expect(session?.user.tenant.name).toBe("Boutique de test");
-    expect(session?.user.tenant.currency).toBe("KMF");
-    expect(session?.expiresAt.getTime()).toBeGreaterThan(Date.now());
+    assert.equal(session.user.tenant.name, "Boutique de test");
+    assert.equal(session.user.tenant.currency, "KMF");
+    assert.ok(session.expiresAt.getTime() > Date.now());
   });
 
   it("refuse un mauvais mot de passe ou un email inconnu", async () => {
     await userWithPassword();
 
-    expect(await login("gerant@test.local", "mauvais")).toBeNull();
-    expect(await login("inconnu@test.local", TEST_PASSWORD)).toBeNull();
-    expect(await prisma.session.count()).toBe(0);
+    assert.equal(await login("gerant@test.local", "mauvais"), null);
+    assert.equal(await login("inconnu@test.local", TEST_PASSWORD), null);
+    assert.equal(await prisma.session.count(), 0);
   });
 
   it("ne stocke jamais le jeton brut en base", async () => {
     await userWithPassword();
     const session = await login("gerant@test.local", TEST_PASSWORD);
+    assert.ok(session);
+
     const rows = await prisma.session.findMany();
 
-    expect(rows).toHaveLength(1);
-    expect(rows[0].id).not.toBe(session?.token);
-    expect(rows[0].id).toMatch(/^[0-9a-f]{64}$/);
+    assert.equal(rows.length, 1);
+    assert.notEqual(rows[0].id, session.token);
+    assert.match(rows[0].id, /^[0-9a-f]{64}$/);
   });
 
   it("retrouve l'utilisateur à partir du jeton de session", async () => {
     const { user } = await userWithPassword();
     const session = await login("gerant@test.local", TEST_PASSWORD);
+    assert.ok(session);
 
-    const found = await getUserBySessionToken(session!.token);
-    expect(found?.id).toBe(user.id);
-    expect(found?.tenant.id).toBe(user.tenantId);
+    const found = await getUserBySessionToken(session.token);
+    assert.ok(found);
+    assert.equal(found.id, user.id);
+    assert.equal(found.tenant.id, user.tenantId);
   });
 
   it("refuse une session expirée, puis la purge", async () => {
     await userWithPassword();
     const session = await login("gerant@test.local", TEST_PASSWORD);
+    assert.ok(session);
     await prisma.session.updateMany({
       data: { expiresAt: new Date(Date.now() - 1000) },
     });
 
-    expect(await getUserBySessionToken(session!.token)).toBeNull();
-    expect(await purgeExpiredSessions()).toBe(1);
-    expect(await prisma.session.count()).toBe(0);
+    assert.equal(await getUserBySessionToken(session.token), null);
+    assert.equal(await purgeExpiredSessions(), 1);
+    assert.equal(await prisma.session.count(), 0);
   });
 
   it("révoque la session à la déconnexion", async () => {
     await userWithPassword();
     const session = await login("gerant@test.local", TEST_PASSWORD);
+    assert.ok(session);
 
-    await logout(session!.token);
+    await logout(session.token);
 
-    expect(await getUserBySessionToken(session!.token)).toBeNull();
-    expect(await prisma.session.count()).toBe(0);
+    assert.equal(await getUserBySessionToken(session.token), null);
+    assert.equal(await prisma.session.count(), 0);
   });
 
   it("refuse un jeton vide ou inconnu", async () => {
     await userWithPassword();
-    expect(await getUserBySessionToken("")).toBeNull();
-    expect(await getUserBySessionToken("jeton-inconnu")).toBeNull();
+    assert.equal(await getUserBySessionToken(""), null);
+    assert.equal(await getUserBySessionToken("jeton-inconnu"), null);
   });
 });

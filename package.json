@@ -8,10 +8,9 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:unit": "vitest run tests/unit",
-    "test:integration": "vitest run tests/integration",
+    "test": "node --env-file=.env.test --import tsx --test --test-concurrency=1 tests/unit/*.test.ts tests/integration/*.test.ts",
+    "test:unit": "node --env-file=.env.test --import tsx --test tests/unit/*.test.ts",
+    "test:integration": "node --env-file=.env.test --import tsx --test --test-concurrency=1 tests/integration/*.test.ts",
     "test:db:setup": "tsx scripts/setup-test-db.ts",
     "test:e2e": "playwright test",
     "db:generate": "prisma generate",
@@ -55,7 +54,9 @@
     "prisma": "^6.19.3",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
-    "typescript": "^5",
-    "vitest": "^5.1.2"
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   }
 }

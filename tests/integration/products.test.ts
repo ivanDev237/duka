@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import assert from "node:assert/strict";
+import { beforeEach, describe, it } from "node:test";
 import { prisma } from "@/lib/prisma";
 import {
   adjustStock,
@@ -13,6 +14,10 @@ import {
   createUser,
   resetDatabase,
 } from "../helpers/db";
+import {
+  assertPartialObject,
+  assertRejectsWith,
+} from "../helpers/assertions";
 
 describe("catalogue et stock", () => {
   beforeEach(async () => {
@@ -31,13 +36,13 @@ describe("catalogue et stock", () => {
       lowStockThreshold: 4,
     });
 
-    expect(product.sku).toBe("RIZ-5");
-    expect(product.priceMinor).toBe(7500);
-    expect(product.stockQty).toBe(12);
+    assert.equal(product.sku, "RIZ-5");
+    assert.equal(product.priceMinor, 7500);
+    assert.equal(product.stockQty, 12);
 
     const movements = await prisma.stockMovement.findMany();
-    expect(movements).toHaveLength(1);
-    expect(movements[0]).toMatchObject({
+    assert.equal(movements.length, 1);
+    assertPartialObject(movements[0], {
       productId: product.id,
       userId: owner.id,
       delta: 12,
@@ -57,16 +62,16 @@ describe("catalogue et stock", () => {
       lowStockThreshold: 2,
     });
 
-    expect(product.priceMinor).toBe(450);
-    expect(product.stockQty).toBe(0);
-    expect(await prisma.stockMovement.count()).toBe(0);
+    assert.equal(product.priceMinor, 450);
+    assert.equal(product.stockQty, 0);
+    assert.equal(await prisma.stockMovement.count(), 0);
   });
 
   it("refuse un prix qui dépasse la capacité de la colonne monétaire", async () => {
     const tenant = await createTenant("Boutique EUR", "EUR");
     const owner = await createUser(tenant.id, "OWNER");
 
-    await expect(
+    await assertRejectsWith(
       createProduct(tenant.id, owner.id, {
         name: "Produit trop cher",
         sku: "TROP-CHER",
@@ -74,8 +79,9 @@ describe("catalogue et stock", () => {
         stockQty: 0,
         lowStockThreshold: 1,
       }),
-    ).rejects.toMatchObject({ code: "VALIDATION_ERROR", status: 400 });
-    expect(await prisma.product.count()).toBe(0);
+      { code: "VALIDATION_ERROR", status: 400 },
+    );
+    assert.equal(await prisma.product.count(), 0);
   });
 
   it("refuse un SKU déjà utilisé dans la boutique", async () => {
@@ -90,9 +96,10 @@ describe("catalogue et stock", () => {
     };
     await createProduct(tenant.id, owner.id, input);
 
-    await expect(
-      createProduct(tenant.id, owner.id, input),
-    ).rejects.toMatchObject({ code: "CONFLICT", status: 409 });
+    await assertRejectsWith(createProduct(tenant.id, owner.id, input), {
+      code: "CONFLICT",
+      status: 409,
+    });
   });
 
   it("autorise le même SKU dans deux boutiques différentes", async () => {
@@ -109,9 +116,8 @@ describe("catalogue et stock", () => {
     };
 
     await createProduct(tenantA.id, ownerA.id, input);
-    await expect(
-      createProduct(tenantB.id, ownerB.id, input),
-    ).resolves.toMatchObject({ sku: "SUC-1" });
+    const product = await createProduct(tenantB.id, ownerB.id, input);
+    assert.equal(product.sku, "SUC-1");
   });
 
   it("met à jour le stock par réapprovisionnement", async () => {
@@ -124,11 +130,11 @@ describe("catalogue et stock", () => {
       quantity: 5,
     });
 
-    expect(updated.stockQty).toBe(15);
+    assert.equal(updated.stockQty, 15);
     const last = await prisma.stockMovement.findFirstOrThrow({
       orderBy: { createdAt: "desc" },
     });
-    expect(last).toMatchObject({ delta: 5, reason: "RESTOCK" });
+    assertPartialObject(last, { delta: 5, reason: "RESTOCK" });
   });
 
   it("met à jour le stock par inventaire, y compris à la baisse", async () => {
@@ -141,11 +147,11 @@ describe("catalogue et stock", () => {
       newQty: 3,
     });
 
-    expect(updated.stockQty).toBe(3);
+    assert.equal(updated.stockQty, 3);
     const last = await prisma.stockMovement.findFirstOrThrow({
       orderBy: { createdAt: "desc" },
     });
-    expect(last).toMatchObject({ delta: -7, reason: "ADJUSTMENT" });
+    assertPartialObject(last, { delta: -7, reason: "ADJUSTMENT" });
   });
 
   it("refuse un inventaire sans changement", async () => {
@@ -153,13 +159,14 @@ describe("catalogue et stock", () => {
     const owner = await createUser(tenant.id, "OWNER");
     const product = await createProductFixture(tenant.id, { stockQty: 10 });
 
-    await expect(
+    await assertRejectsWith(
       adjustStock(tenant.id, owner.id, product.id, {
         mode: "inventory",
         newQty: 10,
       }),
-    ).rejects.toMatchObject({ code: "VALIDATION_ERROR", status: 400 });
-    expect(await prisma.stockMovement.count()).toBe(0);
+      { code: "VALIDATION_ERROR", status: 400 },
+    );
+    assert.equal(await prisma.stockMovement.count(), 0);
   });
 
   it("isole produits et mouvements entre boutiques", async () => {
@@ -169,29 +176,31 @@ describe("catalogue et stock", () => {
     const ownerB = await createUser(tenantB.id, "OWNER");
     const product = await createProductFixture(tenantA.id, { stockQty: 7 });
 
-    await expect(getProduct(tenantB.id, product.id)).rejects.toMatchObject({
+    await assertRejectsWith(getProduct(tenantB.id, product.id), {
       code: "NOT_FOUND",
       status: 404,
     });
-    await expect(
+    await assertRejectsWith(
       updateProduct(tenantB.id, product.id, { price: 1 }),
-    ).rejects.toMatchObject({ code: "NOT_FOUND" });
-    await expect(
+      { code: "NOT_FOUND" },
+    );
+    await assertRejectsWith(
       adjustStock(tenantB.id, ownerB.id, product.id, {
         mode: "restock",
         quantity: 5,
       }),
-    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+      { code: "NOT_FOUND" },
+    );
 
-    expect(await listProducts(tenantB.id)).toHaveLength(0);
-    expect(await listProducts(tenantA.id)).toHaveLength(1);
+    assert.equal((await listProducts(tenantB.id)).length, 0);
+    assert.equal((await listProducts(tenantA.id)).length, 1);
 
     const unchanged = await prisma.product.findUniqueOrThrow({
       where: { id: product.id },
     });
-    expect(unchanged.stockQty).toBe(7);
-    expect(unchanged.priceMinor).toBe(7500);
-    expect(ownerA.id).not.toBe(ownerB.id);
+    assert.equal(unchanged.stockQty, 7);
+    assert.equal(unchanged.priceMinor, 7500);
+    assert.notEqual(ownerA.id, ownerB.id);
   });
 
   it("filtre la recherche, les produits inactifs et convertit le prix", async () => {
@@ -209,13 +218,16 @@ describe("catalogue et stock", () => {
       active: false,
     });
 
-    expect(await listProducts(tenant.id)).toHaveLength(1);
-    expect(await listProducts(tenant.id, { includeInactive: true })).toHaveLength(2);
-    expect(await listProducts(tenant.id, { search: "caf" })).toHaveLength(1);
-    expect(await listProducts(tenant.id, { search: "THE" })).toHaveLength(0);
+    assert.equal((await listProducts(tenant.id)).length, 1);
+    assert.equal(
+      (await listProducts(tenant.id, { includeInactive: true })).length,
+      2,
+    );
+    assert.equal((await listProducts(tenant.id, { search: "caf" })).length, 1);
+    assert.equal((await listProducts(tenant.id, { search: "THE" })).length, 0);
 
     const updated = await updateProduct(tenant.id, cafe.id, { price: 2.5 });
-    expect(updated.priceMinor).toBe(250);
+    assert.equal(updated.priceMinor, 250);
   });
 
   it("renvoie une erreur de conflit sur un SKU dupliqué à la mise à jour", async () => {
@@ -224,12 +236,15 @@ describe("catalogue et stock", () => {
     await createProductFixture(tenant.id, { sku: "AAA" });
     const second = await createProductFixture(tenant.id, { sku: "BBB" });
 
-    await expect(
-      updateProduct(tenant.id, second.id, { sku: "AAA" }),
-    ).rejects.toMatchObject({ code: "CONFLICT" });
-    expect(
-      await prisma.product.count({ where: { tenantId: tenant.id, sku: "AAA" } }),
-    ).toBe(1);
+    await assertRejectsWith(updateProduct(tenant.id, second.id, { sku: "AAA" }), {
+      code: "CONFLICT",
+    });
+    assert.equal(
+      await prisma.product.count({
+        where: { tenantId: tenant.id, sku: "AAA" },
+      }),
+      1,
+    );
   });
 
   it("refuse un SKU dupliqué même avec une casse différente", async () => {
@@ -237,7 +252,7 @@ describe("catalogue et stock", () => {
     const owner = await createUser(tenant.id, "OWNER");
     await createProductFixture(tenant.id, { sku: "ABC-1" });
 
-    await expect(
+    await assertRejectsWith(
       createProduct(tenant.id, owner.id, {
         name: "Doublon",
         sku: "abc-1",
@@ -245,6 +260,7 @@ describe("catalogue et stock", () => {
         stockQty: 0,
         lowStockThreshold: 1,
       }),
-    ).rejects.toMatchObject({ code: "CONFLICT", status: 409 });
+      { code: "CONFLICT", status: 409 },
+    );
   });
 });

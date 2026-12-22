@@ -1,5 +1,6 @@
+import assert from "node:assert/strict";
+import { beforeEach, describe, it } from "node:test";
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { createSale, getSale, listSales } from "@/lib/services/sale-service";
 import {
@@ -8,6 +9,7 @@ import {
   createUser,
   resetDatabase,
 } from "../helpers/db";
+import { assertPartialObject } from "../helpers/assertions";
 
 async function setup() {
   const tenantA = await createTenant("Boutique A");
@@ -47,11 +49,11 @@ describe("ventes et synchronisation", () => {
       ],
     });
 
-    expect(result.created).toBe(true);
-    expect(result.sale.totalMinor).toBe(2 * 7500 + 3 * 1800);
-    expect(result.sale.currency).toBe("KMF");
-    expect(result.sale.items).toHaveLength(2);
-    expect(result.sale.items[0]).toMatchObject({
+    assert.equal(result.created, true);
+    assert.equal(result.sale.totalMinor, 2 * 7500 + 3 * 1800);
+    assert.equal(result.sale.currency, "KMF");
+    assert.equal(result.sale.items.length, 2);
+    assertPartialObject(result.sale.items[0], {
       nameSnapshot: "Riz 5 kg",
       skuSnapshot: "RIZ-5",
       unitPriceMinor: 7500,
@@ -59,7 +61,7 @@ describe("ventes et synchronisation", () => {
       lineTotalMinor: 15000,
       position: 0,
     });
-    expect(result.sale.items[1]).toMatchObject({
+    assertPartialObject(result.sale.items[1], {
       quantity: 3,
       lineTotalMinor: 5400,
       position: 1,
@@ -69,16 +71,19 @@ describe("ventes et synchronisation", () => {
       prisma.product.findUniqueOrThrow({ where: { id: riz.id } }),
       prisma.product.findUniqueOrThrow({ where: { id: sucre.id } }),
     ]);
-    expect(rizAfter.stockQty).toBe(8);
-    expect(sucreAfter.stockQty).toBe(7);
+    assert.equal(rizAfter.stockQty, 8);
+    assert.equal(sucreAfter.stockQty, 7);
 
     const movements = await prisma.stockMovement.findMany({
       where: { saleId: result.sale.id },
       orderBy: { delta: "asc" },
     });
-    expect(movements).toHaveLength(2);
-    expect(movements.map((movement) => movement.delta)).toEqual([-3, -2]);
-    expect(movements.every((movement) => movement.reason === "SALE")).toBe(true);
+    assert.equal(movements.length, 2);
+    assert.deepEqual(
+      movements.map((movement) => movement.delta),
+      [-3, -2],
+    );
+    assert.ok(movements.every((movement) => movement.reason === "SALE"));
   });
 
   it("rejoue le même encaissement sans créer de doublon", async () => {
@@ -96,15 +101,16 @@ describe("ventes et synchronisation", () => {
       items: [{ productId: riz.id, quantity: 5 }],
     });
 
-    expect(first.created).toBe(true);
-    expect(second.created).toBe(false);
-    expect(second.sale.id).toBe(first.sale.id);
-    expect(second.sale.totalMinor).toBe(first.sale.totalMinor);
-    expect(await prisma.sale.count()).toBe(1);
-    expect(await prisma.stockMovement.count()).toBe(1);
-    expect(
-      (await prisma.product.findUniqueOrThrow({ where: { id: riz.id } })).stockQty,
-    ).toBe(8);
+    assert.equal(first.created, true);
+    assert.equal(second.created, false);
+    assert.equal(second.sale.id, first.sale.id);
+    assert.equal(second.sale.totalMinor, first.sale.totalMinor);
+    assert.equal(await prisma.sale.count(), 1);
+    assert.equal(await prisma.stockMovement.count(), 1);
+    const product = await prisma.product.findUniqueOrThrow({
+      where: { id: riz.id },
+    });
+    assert.equal(product.stockQty, 8);
   });
 
   it("gère deux synchronisations concurrentes du même encaissement", async () => {
@@ -121,12 +127,13 @@ describe("ventes et synchronisation", () => {
       createSale(tenantA.id, cashierA.id, payload),
     ]);
 
-    expect(a.sale.id).toBe(b.sale.id);
-    expect([a.created, b.created].filter(Boolean)).toHaveLength(1);
-    expect(await prisma.sale.count()).toBe(1);
-    expect(
-      (await prisma.product.findUniqueOrThrow({ where: { id: riz.id } })).stockQty,
-    ).toBe(9);
+    assert.equal(a.sale.id, b.sale.id);
+    assert.equal([a.created, b.created].filter(Boolean).length, 1);
+    assert.equal(await prisma.sale.count(), 1);
+    const product = await prisma.product.findUniqueOrThrow({
+      where: { id: riz.id },
+    });
+    assert.equal(product.stockQty, 9);
   });
 
   it("accepte une vente hors ligne qui rend le stock négatif", async () => {
@@ -144,30 +151,31 @@ describe("ventes et synchronisation", () => {
       items: [{ productId: dernier.id, quantity: 3 }],
     });
 
-    expect(result.created).toBe(true);
+    assert.equal(result.created, true);
     const after = await prisma.product.findUniqueOrThrow({
       where: { id: dernier.id },
     });
-    expect(after.stockQty).toBe(-2);
+    assert.equal(after.stockQty, -2);
   });
 
   it("refuse un produit qui n'appartient pas à la boutique", async () => {
     const { tenantA, tenantB, cashierB, riz } = await setup();
 
-    await expect(
+    await assert.rejects(
       createSale(tenantB.id, cashierB.id, {
         clientId: randomUUID(),
         paymentMethod: "CASH",
         items: [{ productId: riz.id, quantity: 1 }],
       }),
-    ).rejects.toThrow("Produit inconnu pour cette boutique.");
+      /Produit inconnu pour cette boutique\./,
+    );
 
-    expect(await prisma.sale.count()).toBe(0);
+    assert.equal(await prisma.sale.count(), 0);
     const product = await prisma.product.findUniqueOrThrow({
       where: { id: riz.id },
     });
-    expect(product.stockQty).toBe(10);
-    expect(tenantA.id).not.toBe(tenantB.id);
+    assert.equal(product.stockQty, 10);
+    assert.notEqual(tenantA.id, tenantB.id);
   });
 
   it("isole les ventes entre boutiques", async () => {
@@ -178,11 +186,12 @@ describe("ventes et synchronisation", () => {
       items: [{ productId: riz.id, quantity: 1 }],
     });
 
-    expect(await getSale(tenantB.id, created.sale.id)).toBeNull();
-    expect(await listSales(tenantB.id)).toHaveLength(0);
-    expect(
+    assert.equal(await getSale(tenantB.id, created.sale.id), null);
+    assert.equal((await listSales(tenantB.id)).length, 0);
+    assert.equal(
       await prisma.sale.count({ where: { tenantId: cashierB.tenantId } }),
-    ).toBe(0);
+      0,
+    );
   });
 
   it("remplace une date de vente trop éloignée dans le futur", async () => {
@@ -196,9 +205,7 @@ describe("ventes et synchronisation", () => {
       items: [{ productId: riz.id, quantity: 1 }],
     });
 
-    expect(result.sale.occurredAt.getTime()).toBeLessThanOrEqual(
-      Date.now() + 5 * 60 * 1000,
-    );
+    assert.ok(result.sale.occurredAt.getTime() <= Date.now() + 5 * 60 * 1000);
   });
 
   it("liste les ventes de la plus récente à la plus ancienne", async () => {
@@ -217,6 +224,9 @@ describe("ventes et synchronisation", () => {
     });
 
     const sales = await listSales(tenantA.id);
-    expect(sales.map((sale) => sale.id)).toEqual([newer.sale.id, older.sale.id]);
+    assert.deepEqual(
+      sales.map((sale) => sale.id),
+      [newer.sale.id, older.sale.id],
+    );
   });
 });
