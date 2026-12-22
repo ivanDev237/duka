@@ -2,16 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  CloudOff,
-  Loader2,
-  Minus,
-  Plus,
-  RefreshCw,
-  Search,
-  ShoppingCart,
-  Trash2,
-} from "lucide-react";
+import { Loader2, Minus, Plus, Search, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -287,15 +278,12 @@ export default function PosPage() {
   return (
     <div className="space-y-5">
       {!online ? (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <CloudOff className="mt-0.5 size-4 shrink-0" />
-          <div>
-            <p className="font-medium">Mode hors ligne</p>
-            <p className="mt-0.5 text-amber-800">
-              Vous pouvez continuer à encaisser. Les ventes seront envoyées dès
-              que la connexion revient.
-            </p>
-          </div>
+        <div className="border-l-2 border-warning bg-warning-soft px-4 py-3 text-sm text-warning">
+          <p className="font-medium">Mode hors ligne</p>
+          <p className="mt-0.5">
+            Vous pouvez continuer à encaisser. Les ventes seront envoyées dès
+            que la connexion revient.
+          </p>
         </div>
       ) : null}
 
@@ -304,8 +292,8 @@ export default function PosPage() {
           role="status"
           className={
             notice.type === "success"
-              ? "rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-              : "rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+              ? "border-l-2 border-accent bg-accent-soft px-4 py-3 text-sm text-accent"
+              : "border-l-2 border-danger bg-danger-soft px-4 py-3 text-sm text-danger"
           }
         >
           {notice.text}
@@ -315,7 +303,7 @@ export default function PosPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-4">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -330,13 +318,13 @@ export default function PosPage() {
               {Array.from({ length: 6 }).map((_, index) => (
                 <div
                   key={index}
-                  className="h-28 animate-pulse rounded-xl bg-slate-100"
+                  className="h-28 animate-pulse rounded-md bg-paper"
                 />
               ))}
             </div>
           ) : filtered.length === 0 ? (
             <Card>
-              <CardContent className="py-10 text-center text-sm text-slate-500">
+              <CardContent className="py-10 text-center text-sm text-muted">
                 {products.length === 0
                   ? "Aucun produit dans le catalogue. Ajoutez des produits depuis l'onglet Produits."
                   : "Aucun produit ne correspond à cette recherche."}
@@ -355,23 +343,23 @@ export default function PosPage() {
                     type="button"
                     onClick={() => handleAdd(product)}
                     disabled={disabled}
-                    className="group rounded-xl border border-slate-200 bg-white p-4 text-left shadow-xs transition-all hover:border-emerald-300 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+                    className="group rounded-md border border-line bg-surface p-4 text-left transition-all hover:border-line-strong hover:disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-slate-900">
+                        <p className="truncate text-sm font-medium text-ink">
                           {product.name}
                         </p>
-                        <p className="mt-0.5 text-xs text-slate-500">
+                        <p className="mt-0.5 text-xs text-muted">
                           {product.sku}
                         </p>
                       </div>
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
+                      <span className="text-muted transition-colors group-hover:text-accent">
                         <Plus className="size-4" />
                       </span>
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold tabular-nums text-slate-900">
+                      <span className="font-mono text-sm font-semibold tabular-nums text-ink">
                         {formatMoney(product.priceMinor, currency)}
                       </span>
                       <Badge
@@ -398,15 +386,12 @@ export default function PosPage() {
         <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <Card>
             <CardHeader className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2">
-                <ShoppingCart className="size-4 text-emerald-600" />
-                Panier
-              </CardTitle>
+              <CardTitle>Panier</CardTitle>
               {items.length > 0 ? (
                 <button
                   type="button"
                   onClick={clearCart}
-                  className="text-xs font-medium text-slate-500 hover:text-rose-600"
+                  className="text-xs font-medium text-muted hover:text-danger"
                 >
                   Vider
                 </button>
@@ -414,7 +399,7 @@ export default function PosPage() {
             </CardHeader>
             <CardContent>
               {items.length === 0 ? (
-                <p className="py-6 text-center text-sm text-slate-500">
+                <p className="py-6 text-center text-sm text-muted">
                   Touchez un produit pour l&apos;ajouter au panier.
                 </p>
               ) : (
@@ -427,19 +412,19 @@ export default function PosPage() {
                     return (
                       <li key={item.productId} className="flex gap-3">
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium text-slate-800">
+                          <p className="truncate text-sm font-medium text-ink">
                             {item.name}
                           </p>
-                          <p className="mt-0.5 text-xs text-slate-500">
+                          <p className="mt-0.5 text-xs text-muted">
                             {formatMoney(item.unitPriceMinor, currency)} ×{" "}
                             {item.quantity}
                           </p>
-                          <div className="mt-2 inline-flex items-center rounded-lg border border-slate-200">
+                          <div className="mt-2 inline-flex items-center rounded-md border border-line">
                             <button
                               type="button"
                               aria-label="Diminuer la quantité"
                               onClick={() => decrement(item.productId)}
-                              className="flex size-7 items-center justify-center text-slate-600 hover:bg-slate-100"
+                              className="flex size-7 items-center justify-center text-muted hover:bg-paper"
                             >
                               <Minus className="size-3.5" />
                             </button>
@@ -451,14 +436,14 @@ export default function PosPage() {
                               aria-label="Augmenter la quantité"
                               onClick={() => increment(item.productId)}
                               disabled={item.quantity >= maxQty}
-                              className="flex size-7 items-center justify-center text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-300"
+                              className="flex size-7 items-center justify-center text-muted hover:bg-paper disabled:cursor-not-allowed disabled:text-line-strong"
                             >
                               <Plus className="size-3.5" />
                             </button>
                           </div>
                         </div>
                         <div className="flex flex-col items-end justify-between">
-                          <span className="text-sm font-semibold tabular-nums text-slate-900">
+                          <span className="text-sm font-semibold tabular-nums text-ink">
                             {formatMoney(
                               item.unitPriceMinor * item.quantity,
                               currency,
@@ -468,7 +453,7 @@ export default function PosPage() {
                             type="button"
                             aria-label={`Retirer ${item.name}`}
                             onClick={() => removeItem(item.productId)}
-                            className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                            className="rounded p-1 text-muted hover:bg-danger-soft hover:text-danger"
                           >
                             <Trash2 className="size-4" />
                           </button>
@@ -479,8 +464,8 @@ export default function PosPage() {
                 </ul>
               )}
 
-              <div className="mt-5 border-t border-slate-100 pt-4">
-                <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">
+              <div className="mt-5 border-t border-line pt-4">
+                <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">
                   Moyen de paiement
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -490,8 +475,8 @@ export default function PosPage() {
                     aria-pressed={paymentMethod === "CASH"}
                     className={
                       paymentMethod === "CASH"
-                        ? "rounded-lg border-2 border-emerald-600 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800"
-                        : "rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                        ? "rounded-md border-2 border-accent bg-accent-soft px-3 py-2 text-sm font-medium text-accent"
+                        : "rounded-md border border-line px-3 py-2 text-sm text-muted hover:bg-paper"
                     }
                   >
                     Espèces
@@ -502,8 +487,8 @@ export default function PosPage() {
                     aria-pressed={paymentMethod === "MOBILE_MONEY"}
                     className={
                       paymentMethod === "MOBILE_MONEY"
-                        ? "rounded-lg border-2 border-emerald-600 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800"
-                        : "rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                        ? "rounded-md border-2 border-accent bg-accent-soft px-3 py-2 text-sm font-medium text-accent"
+                        : "rounded-md border border-line px-3 py-2 text-sm text-muted hover:bg-paper"
                     }
                   >
                     Mobile Money
@@ -512,8 +497,8 @@ export default function PosPage() {
               </div>
 
               <div className="mt-5 flex items-center justify-between">
-                <span className="text-sm font-medium text-slate-600">Total</span>
-                <span className="text-xl font-semibold tabular-nums text-slate-900">
+                <span className="text-sm font-medium text-muted">Total</span>
+                <span className="text-xl font-semibold tabular-nums text-ink">
                   {formatMoney(totalMinor, currency)}
                 </span>
               </div>
@@ -533,7 +518,7 @@ export default function PosPage() {
                   "Encaisser"
                 )}
               </Button>
-              <p className="mt-3 text-center text-xs text-slate-500">
+              <p className="mt-3 text-center text-xs text-muted">
                 Le total est recalculé par le serveur à la synchronisation.
               </p>
             </CardContent>
@@ -544,7 +529,7 @@ export default function PosPage() {
               <CardHeader className="flex items-center justify-between">
                 <CardTitle>
                   Ventes en attente
-                  <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                  <span className="ml-1.5 font-mono text-xs font-normal text-muted">
                     {pendingCount}
                   </span>
                 </CardTitle>
@@ -570,9 +555,8 @@ export default function PosPage() {
                         }
                       });
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800"
+                    className="text-xs text-muted underline decoration-line-strong underline-offset-4 hover:text-ink"
                   >
-                    <RefreshCw className="size-3.5" />
                     Synchroniser
                   </button>
                 ) : null}
@@ -581,14 +565,14 @@ export default function PosPage() {
                 {pendingSales.map((sale) => (
                   <div
                     key={sale.clientId}
-                    className="rounded-lg border border-slate-200 p-3 text-sm"
+                    className="rounded-md border border-line p-3 text-sm"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-medium text-slate-800">
+                        <p className="font-medium text-ink">
                           {formatMoney(sale.totalMinor, sale.currency)}
                         </p>
-                        <p className="mt-0.5 text-xs text-slate-500">
+                        <p className="mt-0.5 text-xs text-muted">
                           {formatDateTime(sale.createdAt)} ·{" "}
                           {sale.items
                             .map((item) => `${item.quantity}× ${item.name}`)
@@ -612,7 +596,7 @@ export default function PosPage() {
                       </Badge>
                     </div>
                     {sale.error ? (
-                      <p className="mt-2 rounded bg-rose-50 px-2 py-1 text-xs text-rose-700">
+                      <p className="mt-2 rounded bg-danger-soft px-2 py-1 text-xs text-danger">
                         {sale.error}
                       </p>
                     ) : null}

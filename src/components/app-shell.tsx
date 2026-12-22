@@ -10,10 +10,8 @@ import {
   LogOut,
   Package,
   ReceiptText,
-  RefreshCw,
   Settings,
   ShoppingCart,
-  Store,
   Wifi,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -41,20 +39,13 @@ function pageTitle(pathname: string): string {
   return match?.label ?? "Duka";
 }
 
-function BrandMark({ compact = false }: { compact?: boolean }) {
+function Wordmark() {
   return (
-    <div className="flex items-center gap-2">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
-        <Store className="size-5" />
-      </span>
-      {!compact ? (
-        <div className="leading-tight">
-          <p className="text-base font-semibold tracking-tight text-slate-900">
-            Duka
-          </p>
-          <p className="text-[11px] text-slate-500">Caisse &amp; stock</p>
-        </div>
-      ) : null}
+    <div className="leading-tight">
+      <p className="text-base font-semibold tracking-tight">Duka</p>
+      <p className="text-[10px] uppercase tracking-[0.16em] text-muted">
+        Caisse &amp; stock
+      </p>
     </div>
   );
 }
@@ -83,20 +74,20 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-slate-200 bg-white md:flex">
-        <div className="flex items-center gap-3 px-5 py-5">
-          <BrandMark />
+    <div className="min-h-screen bg-paper">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-line bg-surface md:flex">
+        <div className="flex items-center gap-3 border-b border-line px-5 py-4">
+          <Wordmark />
         </div>
 
-        <div className="mx-4 rounded-lg bg-emerald-50 px-3 py-2">
-          <p className="truncate text-sm font-medium text-emerald-900">
+        <div className="mx-4 mt-4 border-l-2 border-accent bg-accent-soft px-3 py-2">
+          <p className="truncate text-sm font-medium text-accent">
             {user.tenant.name}
           </p>
-          <p className="text-xs text-emerald-700">{user.tenant.currency}</p>
+          <p className="text-xs text-muted">{user.tenant.currency}</p>
         </div>
 
-        <nav className="mt-5 flex-1 space-y-1 px-3">
+        <nav className="mt-4 flex-1 space-y-0.5 px-3">
           {NAV.map((item) => {
             const active =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -106,10 +97,10 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
                   active
-                    ? "bg-emerald-600 text-white"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                    ? "bg-accent text-white"
+                    : "text-muted hover:bg-paper hover:text-ink",
                 )}
               >
                 <Icon className="size-4" />
@@ -117,10 +108,8 @@ export function AppShell({
                 {item.href === "/pos" && count > 0 ? (
                   <span
                     className={cn(
-                      "ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                      active
-                        ? "bg-white/20 text-white"
-                        : "bg-amber-100 text-amber-800",
+                      "ml-auto font-mono text-xs",
+                      active ? "text-white/80" : "text-warning",
                     )}
                   >
                     {count}
@@ -131,12 +120,10 @@ export function AppShell({
           })}
         </nav>
 
-        <div className="border-t border-slate-100 p-4">
+        <div className="border-t border-line p-4">
           <div className="mb-3">
-            <p className="truncate text-sm font-medium text-slate-800">
-              {user.name}
-            </p>
-            <p className="truncate text-xs text-slate-500">
+            <p className="truncate text-sm font-medium">{user.name}</p>
+            <p className="truncate text-xs text-muted">
               {roleLabel(user.role)}
             </p>
           </div>
@@ -144,7 +131,7 @@ export function AppShell({
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-50"
+            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted transition-colors hover:bg-paper hover:text-ink disabled:opacity-50"
           >
             {loggingOut ? (
               <Loader2 className="size-4 animate-spin" />
@@ -157,20 +144,23 @@ export function AppShell({
       </aside>
 
       <div className="flex min-h-screen flex-col md:pl-60">
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface">
           <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <div className="md:hidden">
-                <BrandMark compact />
+                <Wordmark />
               </div>
-              <div className="min-w-0">
-                <h1 className="truncate text-base font-semibold text-slate-900 sm:text-lg">
+              <div className="hidden min-w-0 md:block">
+                <h1 className="truncate text-base font-semibold">
                   {pageTitle(pathname)}
                 </h1>
-                <p className="hidden truncate text-xs text-slate-500 sm:block">
+                <p className="truncate text-xs text-muted">
                   {user.tenant.name} · {roleLabel(user.role)}
                 </p>
               </div>
+              <h1 className="truncate text-base font-semibold md:hidden">
+                {pageTitle(pathname)}
+              </h1>
             </div>
 
             <div className="flex items-center gap-2">
@@ -192,7 +182,6 @@ export function AppShell({
                   title="Voir les ventes en attente de synchronisation"
                 >
                   <Badge variant="info">
-                    <RefreshCw className="size-3.5" />
                     {count}
                     <span className="hidden sm:inline">
                       à synchroniser
@@ -207,7 +196,7 @@ export function AppShell({
                 disabled={loggingOut}
                 aria-label="Se déconnecter"
                 title="Se déconnecter"
-                className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50 md:hidden"
+                className="rounded-md p-2 text-muted transition-colors hover:bg-paper hover:text-ink disabled:opacity-50 md:hidden"
               >
                 {loggingOut ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -218,7 +207,7 @@ export function AppShell({
             </div>
           </div>
 
-          <nav className="flex gap-1 overflow-x-auto px-4 pb-2 sm:px-6 md:hidden">
+          <nav className="flex gap-1 overflow-x-auto border-t border-line px-4 py-2 sm:px-6 md:hidden">
             {NAV.map((item) => {
               const active =
                 pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -228,18 +217,16 @@ export function AppShell({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                    "flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
                     active
-                      ? "bg-emerald-600 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200",
+                      ? "bg-accent text-white"
+                      : "text-muted hover:bg-paper hover:text-ink",
                   )}
                 >
                   <Icon className="size-3.5" />
                   {item.label}
                   {item.href === "/pos" && count > 0 ? (
-                    <span className="rounded-full bg-amber-400 px-1.5 text-[10px] font-semibold text-amber-950">
-                      {count}
-                    </span>
+                    <span className="font-mono text-[10px]">{count}</span>
                   ) : null}
                 </Link>
               );

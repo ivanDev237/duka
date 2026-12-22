@@ -2,14 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowUpDown,
-  Loader2,
-  Package,
-  Pencil,
-  Plus,
-  Search,
-} from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -226,14 +219,14 @@ function ProductFormModal({
         </div>
 
         {product ? (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             Le stock se modifie via « Ajuster le stock » pour garder une trace
             des mouvements.
           </p>
         ) : null}
 
         {error ? (
-          <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">
             {error}
           </p>
         ) : null}
@@ -313,9 +306,9 @@ function StockModal({
         }}
         className="space-y-4"
       >
-        <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm">
-          <span className="text-slate-600">Stock actuel</span>
-          <span className="font-semibold tabular-nums text-slate-900">
+        <div className="flex items-center justify-between rounded-md bg-paper px-3 py-2 text-sm">
+          <span className="text-muted">Stock actuel</span>
+          <span className="font-semibold tabular-nums text-ink">
             {product.stockQty}
           </span>
         </div>
@@ -328,8 +321,8 @@ function StockModal({
             }}
             className={
               mode === "restock"
-                ? "rounded-lg border-2 border-emerald-600 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800"
-                : "rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                ? "rounded-md border border-accent bg-accent-soft px-3 py-2 text-sm font-medium text-accent"
+                : "rounded-md border border-line px-3 py-2 text-sm text-muted hover:bg-paper"
             }
           >
             Réapprovisionner
@@ -342,8 +335,8 @@ function StockModal({
             }}
             className={
               mode === "inventory"
-                ? "rounded-lg border-2 border-emerald-600 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800"
-                : "rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                ? "rounded-md border border-accent bg-accent-soft px-3 py-2 text-sm font-medium text-accent"
+                : "rounded-md border border-line px-3 py-2 text-sm text-muted hover:bg-paper"
             }
           >
             Inventaire
@@ -366,7 +359,7 @@ function StockModal({
           />
         </div>
         {error ? (
-          <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">
             {error}
           </p>
         ) : null}
@@ -421,8 +414,8 @@ export default function ProductsPage() {
   if (isPending) {
     return (
       <div className="space-y-4">
-        <div className="h-10 w-64 animate-pulse rounded-lg bg-slate-200" />
-        <div className="h-48 animate-pulse rounded-xl bg-slate-100" />
+        <div className="h-10 w-64 animate-pulse rounded-md bg-paper" />
+        <div className="h-48 animate-pulse rounded-md bg-paper" />
       </div>
     );
   }
@@ -431,7 +424,7 @@ export default function ProductsPage() {
     return (
       <Card>
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Impossible de charger les produits.
           </p>
           <Button variant="secondary" onClick={() => refetch()}>
@@ -446,8 +439,8 @@ export default function ProductsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-slate-900">Produits</h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <h2 className="text-xl font-semibold text-ink">Produits</h2>
+          <p className="mt-1 text-sm text-muted">
             {data.products.length} produit{data.products.length > 1 ? "s" : ""} au
             catalogue.
           </p>
@@ -460,7 +453,6 @@ export default function ProductsPage() {
               setFormOpen(true);
             }}
           >
-            <Plus className="size-4" />
             Nouveau produit
           </Button>
         ) : (
@@ -472,7 +464,7 @@ export default function ProductsPage() {
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-56 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -482,12 +474,12 @@ export default function ProductsPage() {
           />
         </div>
         {canManage ? (
-          <label className="flex items-center gap-2 text-sm text-slate-600">
+          <label className="flex items-center gap-2 text-sm text-muted">
             <input
               type="checkbox"
               checked={showInactive}
               onChange={(event) => setShowInactive(event.target.checked)}
-              className="size-4 rounded border-slate-300 accent-emerald-600"
+              className="size-4 rounded border-line-strong accent-accent"
             />
             Afficher les produits inactifs
           </label>
@@ -497,16 +489,13 @@ export default function ProductsPage() {
       <Card>
         <CardContent className="p-0">
           {products.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 py-12 text-center">
-              <Package className="size-8 text-slate-300" />
-              <p className="text-sm text-slate-500">
-                Aucun produit à afficher.
-              </p>
-            </div>
+            <p className="py-12 text-center text-sm text-muted">
+              Aucun produit à afficher.
+            </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-500">
+                <thead className="border-b border-line bg-paper text-xs uppercase tracking-wide text-muted">
                   <tr>
                     <th className="px-5 py-3 font-medium">Produit</th>
                     <th className="px-5 py-3 font-medium">Prix</th>
@@ -514,30 +503,30 @@ export default function ProductsPage() {
                     <th className="px-5 py-3 text-right font-medium">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {products.map((product) => {
                     const low = product.stockQty <= product.lowStockThreshold;
                     return (
-                      <tr key={product.id} className="hover:bg-slate-50/60">
+                      <tr key={product.id} className="hover:bg-paper">
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-2">
-                            <span className="font-medium text-slate-900">
+                            <span className="font-medium text-ink">
                               {product.name}
                             </span>
                             {!product.active ? (
                               <Badge variant="neutral">Inactif</Badge>
                             ) : null}
                           </div>
-                          <p className="mt-0.5 text-xs text-slate-500">
+                          <p className="mt-0.5 font-mono text-xs text-muted">
                             {product.sku}
                           </p>
                         </td>
-                        <td className="px-5 py-3 tabular-nums text-slate-700">
+                        <td className="px-5 py-3 font-mono text-xs tabular-nums text-ink">
                           {formatMoney(product.priceMinor, data.currency)}
                         </td>
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-2">
-                            <span className="font-medium tabular-nums text-slate-900">
+                            <span className="font-mono text-sm font-medium tabular-nums text-ink">
                               {product.stockQty}
                             </span>
                             <Badge
@@ -556,7 +545,7 @@ export default function ProductsPage() {
                                   : "OK"}
                             </Badge>
                           </div>
-                          <p className="mt-0.5 text-xs text-slate-500">
+                          <p className="mt-0.5 text-xs text-muted">
                             Seuil {product.lowStockThreshold}
                           </p>
                         </td>
@@ -572,7 +561,6 @@ export default function ProductsPage() {
                                   setFormOpen(true);
                                 }}
                               >
-                                <Pencil className="size-3.5" />
                                 Modifier
                               </Button>
                               <Button
@@ -580,12 +568,11 @@ export default function ProductsPage() {
                                 variant="ghost"
                                 onClick={() => setStockProduct(product)}
                               >
-                                <ArrowUpDown className="size-3.5" />
                                 Stock
                               </Button>
                             </div>
                           ) : (
-                            <span className="block text-right text-xs text-slate-400">
+                            <span className="block text-right text-xs text-muted">
                               —
                             </span>
                           )}

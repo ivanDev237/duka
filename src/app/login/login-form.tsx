@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { CloudOff, Loader2, Store } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,47 +41,36 @@ export function LoginForm() {
   }
 
   return (
-    <main className="grid min-h-screen bg-white lg:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-emerald-700 p-12 text-white lg:flex">
-        <div className="flex items-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-white/15">
-            <Store className="size-5" />
-          </span>
-          <span className="text-lg font-semibold">Duka</span>
-        </div>
+    <main className="grid min-h-screen bg-surface lg:grid-cols-2">
+      <section className="hidden flex-col justify-between bg-accent p-12 text-white lg:flex">
+        <span className="text-lg font-semibold tracking-tight">Duka</span>
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs">
-            <CloudOff className="size-3.5" />
-            Hors ligne, jamais à l&apos;arrêt
+          <p className="text-xs uppercase tracking-[0.18em] text-white/70">
+            Caisse &amp; stock
           </p>
-          <h1 className="mt-5 max-w-md text-3xl font-semibold leading-tight">
+          <h1 className="mt-4 max-w-md text-3xl font-semibold leading-tight">
             La caisse qui continue quand le réseau coupe.
           </h1>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-emerald-50">
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-white/80">
             Encaissez, gérez votre stock et retrouvez vos ventes synchronisées
             dès que la connexion revient.
           </p>
         </div>
-        <p className="text-xs text-emerald-200">
+        <p className="text-xs text-white/60">
           Chaque boutique ne voit que ses propres données.
         </p>
       </section>
 
       <section className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
-          <div className="mb-8 lg:hidden">
-            <div className="flex items-center gap-2">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
-                <Store className="size-5" />
-              </span>
-              <span className="text-lg font-semibold">Duka</span>
-            </div>
-          </div>
+          <span className="text-lg font-semibold tracking-tight lg:hidden">
+            Duka
+          </span>
 
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h2 className="mt-8 text-2xl font-semibold tracking-tight lg:mt-0">
             Connexion à votre boutique
           </h2>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-muted">
             Entrez vos identifiants pour accéder à la caisse et au stock.
           </p>
 
@@ -111,10 +100,7 @@ export function LoginForm() {
             </div>
 
             {error ? (
-              <p
-                role="alert"
-                className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700"
-              >
+              <p role="alert" className="bg-danger-soft px-3 py-2 text-sm text-danger">
                 {error}
               </p>
             ) : null}
@@ -131,11 +117,11 @@ export function LoginForm() {
             </Button>
           </form>
 
-          <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="mt-8 border border-line p-4">
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted">
               Comptes de démonstration
             </p>
-            <div className="mt-3 grid gap-2">
+            <div className="mt-3 divide-y divide-line border-t border-line">
               {DEMO_ACCOUNTS.map((account) => (
                 <button
                   key={account.email}
@@ -145,22 +131,23 @@ export function LoginForm() {
                     setPassword(DEMO_PASSWORD);
                     setError(null);
                   }}
-                  className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm transition-colors hover:border-emerald-300 hover:bg-emerald-50/50"
+                  className="flex w-full items-center justify-between gap-3 py-2.5 text-left text-sm hover:text-accent"
                 >
                   <span>
-                    <span className="font-medium text-slate-800">
-                      {account.label}
-                    </span>
-                    <span className="ml-2 text-xs text-slate-500">
+                    <span className="font-medium">{account.label}</span>
+                    <span className="ml-2 text-xs text-muted">
                       {account.detail}
                     </span>
                   </span>
-                  <span className="text-xs text-slate-400">utiliser</span>
+                  <span className="text-xs text-muted underline underline-offset-4">
+                    utiliser
+                  </span>
                 </button>
               ))}
             </div>
-            <p className="mt-3 text-xs text-slate-500">
-              Mot de passe commun : <code className="font-mono">{DEMO_PASSWORD}</code>
+            <p className="mt-3 text-xs text-muted">
+              Mot de passe commun :{" "}
+              <code className="font-mono">{DEMO_PASSWORD}</code>
             </p>
           </div>
         </div>

@@ -4,11 +4,11 @@ import { cn } from "@/lib/cn";
 type Variant = "neutral" | "success" | "warning" | "danger" | "info";
 
 const variants: Record<Variant, string> = {
-  neutral: "bg-slate-100 text-slate-700",
-  success: "bg-emerald-50 text-emerald-700",
-  warning: "bg-amber-50 text-amber-700",
-  danger: "bg-rose-50 text-rose-700",
-  info: "bg-sky-50 text-sky-700",
+  neutral: "border-line bg-paper text-muted",
+  success: "border-transparent bg-accent-soft text-accent",
+  warning: "border-transparent bg-warning-soft text-warning",
+  danger: "border-transparent bg-danger-soft text-danger",
+  info: "border-transparent bg-accent-soft text-accent",
 };
 
 export function Badge({
@@ -19,7 +19,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-xs font-medium whitespace-nowrap",
         variants[variant],
         className,
       )}

@@ -1,21 +1,39 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+@theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  --color-paper: #f3f1eb;
+  --color-surface: #ffffff;
+  --color-ink: #1e1c18;
+  --color-muted: #6b665d;
+  --color-line: #e0dcd2;
+  --color-line-strong: #c7c1b5;
+
+  --color-accent: #1f5b4c;
+  --color-accent-strong: #17463a;
+  --color-accent-soft: #e8efec;
+
+  --color-warning: #865a16;
+  --color-warning-soft: #f4ecdc;
+
+  --color-danger: #95382f;
+  --color-danger-strong: #7a2b24;
+  --color-danger-soft: #f6e7e4;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
 }
 
 /* Impression des reçus : on ne garde que le ticket. */
@@ -29,7 +47,6 @@ body {
   }
 
   .receipt-print {
-    box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
     max-width: none !important;
