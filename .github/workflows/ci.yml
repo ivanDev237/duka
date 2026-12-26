@@ -99,7 +99,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx prisma generate
-      - run: npx prisma db push --skip-generate --accept-data-loss
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
